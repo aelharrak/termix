@@ -1,0 +1,114 @@
+.TH TERMIX 1 "2026-11-26" "TermiX 1.0.0" "User Commands"
+.SH NAME
+termix \- native terminal with tabs and split panes
+.SH SYNOPSIS
+.B termix
+.RB [ \-e
+.IR command ]
+.RB [ \-w
+.IR directory ]
+.RB [ \-p
+.IR name ]
+.RB [ \-v ]
+.SH DESCRIPTION
+TermiX is a GTK\ 4 terminal emulator built on VTE. A running instance
+receives later launches, which open a new window.
+.SH OPTIONS
+.TP
+.BR \-e ", " \-\-command =\fIcommand\fR
+Run \fIcommand\fR (a single line) in the new tab's shell.
+.TP
+.BR \-w ", " \-\-working\-directory =\fIdirectory\fR
+Start the new tab in \fIdirectory\fR; a relative path is resolved against the
+caller's directory.
+.TP
+.BR \-p ", " \-\-profile =\fIname\fR
+Open the \fB[profile.\fIname\fB]\fR section of the configuration file.
+.TP
+.BR \-l ", " \-\-layout =\fIname\fR
+Open a saved layout.
+.TP
+.BR \-t ", " \-\-tab
+Open in the last used window instead of a new one.
+.TP
+.B \-\-toggle
+Show or hide TermiX; bind it to a desktop keyboard shortcut.
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Show the options.
+.SH KEYS
+The defaults below can be changed in the \fB[keybindings]\fR section.
+.TP
+.B Ctrl+Shift+T, Ctrl+Shift+N
+New tab, new window.
+.TP
+.B Ctrl+Shift+E, Ctrl+Shift+D
+Split side by side, split top and bottom.
+.TP
+.B Ctrl+Shift+C, Ctrl+Shift+V
+Copy, paste (multi-line or suspicious text asks first).
+.TP
+.B Ctrl+Shift+F
+Search.
+.TP
+.B Ctrl+Shift+P
+Command palette.
+.TP
+.B Ctrl+Shift+R
+Rename the tab.
+.TP
+.B Ctrl+Shift+M
+Move the tab, with its running shells, to a new window.
+.TP
+.B Ctrl+Shift+O
+Copy the last command's output.
+.TP
+.B Ctrl+Shift+Space
+Quick select URLs, paths, and Git hashes on screen.
+.TP
+.B Ctrl+Shift+S
+Open the scrollback in the editor.
+.TP
+.B Alt+Shift+=, Alt+Shift+X
+Equalize panes, swap panes.
+.TP
+.B Ctrl+F6
+Move the focus to the tabs and header, and back.
+.TP
+.B Ctrl+?
+List every keyboard shortcut.
+.TP
+.B Ctrl+Alt+Z
+Reopen the last closed pane.
+.TP
+.B Ctrl+Shift+G
+Search the recent lines of every tab.
+.TP
+.B Ctrl+Shift+F11
+Presentation mode: larger text, no paths or Git details.
+.TP
+.B Ctrl+Shift+Up, Ctrl+Shift+Down
+Previous and next prompt.
+.TP
+.B Alt+Shift+Arrows
+Move the nearest pane divider.
+.SH FILES
+.TP
+.I $XDG_CONFIG_HOME/termix/config.ini
+Settings, profiles, and key bindings. Changes apply while TermiX runs;
+ignored lines are reported in a banner.
+.TP
+.I $XDG_STATE_HOME/termix/session
+The saved tabs, splits, and directories.
+.SH ENVIRONMENT
+.TP
+.B TERMIX_APPLICATION_ID
+Run a separate instance (for tests) that does not share windows with the usual one.
+.TP
+.B LANG, LC_ALL, LANGUAGE
+Select the interface language (English, French, Spanish, and German are available).
+.SH LICENSE
+MIT.

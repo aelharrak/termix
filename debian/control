@@ -1,0 +1,23 @@
+Source: termix
+Section: x11
+Priority: optional
+Maintainer: Amine El Harrak <amine.elharrak@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo,
+               rustc (>= 1.85),
+               pkgconf,
+               libgtk-4-dev (>= 4.14),
+               libvte-2.91-gtk4-dev (>= 0.76)
+Standards-Version: 4.7.0
+Homepage: https://github.com/aelharrak/termix
+Rules-Requires-Root: no
+
+Package: termix
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Recommends: git, bash-completion
+Suggests: python3-nautilus
+Description: lightweight, customizable native desktop terminal
+ TermiX is a GTK 4 terminal built on VTE, with tabs, split panes, a command
+ palette, Git-aware prompts for Bash, Zsh, and Fish, session restore,
+ command alerts, and confirmation before risky pastes.

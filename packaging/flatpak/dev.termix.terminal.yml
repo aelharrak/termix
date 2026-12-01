@@ -1,0 +1,63 @@
+# Flatpak build of TermiX (experimental).
+#
+# Build and install for the current user:
+#   python3 flatpak-cargo-generator.py native/Cargo.lock -o packaging/flatpak/cargo-sources.json
+#   flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/dev.termix.terminal.yml
+#
+# flatpak-cargo-generator.py comes from github.com/flatpak/flatpak-builder-tools;
+# regenerate cargo-sources.json whenever Cargo.lock changes.
+#
+# Shells, Git, and the editor run on the host through flatpak-spawn
+# (org.freedesktop.Flatpak). See native/src/sandbox.rs for what is limited.
+app-id: dev.termix.terminal
+runtime: org.gnome.Platform
+runtime-version: '48'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: termix
+rename-icon: termix
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Start the user's shell, Git, and editor on the host.
+  - --talk-name=org.freedesktop.Flatpak
+  - --talk-name=org.freedesktop.Notifications
+  # Read the directories the shell reports (tab titles, Ctrl+click, sessions).
+  - --filesystem=host:ro
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/termix/cargo
+modules:
+  - name: vte
+    buildsystem: meson
+    config-opts:
+      - -Dgtk3=false
+      - -Dgtk4=true
+      - -Dvapi=false
+      - -Dgir=false
+      - -Ddocs=false
+      - -Dglade=false
+      - -D_systemd=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/vte.git
+        tag: 0.80.1
+
+  - name: termix
+    buildsystem: simple
+    build-commands:
+      - cargo --offline fetch --manifest-path native/Cargo.toml --verbose
+      - cargo --offline build --release --manifest-path native/Cargo.toml
+      - install -Dm755 native/target/release/termix /app/bin/termix
+      - install -Dm644 native/icons/128x128.png /app/share/icons/hicolor/128x128/apps/termix.png
+      - install -Dm644 packaging/dev.termix.terminal.desktop /app/share/applications/dev.termix.terminal.desktop
+      - install -Dm644 packaging/dev.termix.terminal.metainfo.xml /app/share/metainfo/dev.termix.terminal.metainfo.xml
+      - install -Dm644 LICENSE /app/share/licenses/termix/LICENSE
+    sources:
+      - type: dir
+        path: ../..
+      - cargo-sources.json

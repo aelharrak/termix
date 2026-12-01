@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=TermiX
+Comment=Native terminal with tabs and split panes
+Keywords=terminal;shell;console;command;prompt;
+Exec=termix
+Icon=termix
+Terminal=false
+Categories=System;TerminalEmulator;
+StartupNotify=true
+StartupWMClass=dev.termix.terminal
+Actions=new-window;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=termix

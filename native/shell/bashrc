@@ -1,0 +1,366 @@
+# TermiX Bash integration. Startup matches a normal interactive shell first:
+# `--rcfile` skips the system bashrc, so load it, then the user's ~/.bashrc.
+if [[ -r /etc/bash.bashrc ]]; then
+    source /etc/bash.bashrc
+fi
+if [[ -r "$HOME/.bashrc" ]]; then
+    source "$HOME/.bashrc"
+fi
+
+# Tab completion (git, docker, kubectl, ...): load the installed
+# bash-completion package unless a startup file already did.
+if [[ -z "${BASH_COMPLETION_VERSINFO-}" ]] && ! shopt -oq posix && shopt -q progcomp; then
+    for _termix_completion in /usr/share/bash-completion/bash_completion /etc/bash_completion; do
+        if [[ -r "$_termix_completion" ]]; then
+            source "$_termix_completion"
+            break
+        fi
+    done
+    unset _termix_completion
+fi
+_termix_default_histfile="${HISTFILE:-$HOME/.bash_history}"
+HISTSIZE=-1
+HISTFILESIZE=-1
+_termix_history_project="__termix_initial__"
+
+# In Flatpak, the host helper (host-foreground.sh) reads this pane's
+# foreground program from the host's /proc, so it needs the shell's pid.
+[[ -n "${TERMIX_PID_FILE:-}" ]] &&
+    printf '%s\n' "$$" >"$TERMIX_PID_FILE" 2>/dev/null
+
+_termix_runtime_dir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/termix-${UID}"
+if mkdir -p -m 700 -- "$_termix_runtime_dir" 2>/dev/null
+    [[ -d "$_termix_runtime_dir" && ! -L "$_termix_runtime_dir" && -O "$_termix_runtime_dir" ]]; then
+    chmod 700 -- "$_termix_runtime_dir" 2>/dev/null || :
+else
+    _termix_runtime_dir=""
+fi
+_termix_cache_file="${_termix_runtime_dir:+$_termix_runtime_dir/}bash-$$-git-status"
+_termix_cache_dir=""
+_termix_git_pid=""
+# A pipe nobody writes to: `read -t` on it sleeps without forking `sleep`.
+_termix_sleep_fd=""
+# The braces scope 2>/dev/null; on a bare `exec` it would silence stderr (and the prompt) for good.
+{ exec {_termix_sleep_fd}<> <(:); } 2>/dev/null || _termix_sleep_fd=""
+_termix_user_prompt_command=()
+if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a"* ]]; then
+    _termix_user_prompt_command=("${PROMPT_COMMAND[@]}")
+elif [[ -n "${PROMPT_COMMAND:-}" ]]; then
+    _termix_user_prompt_command=("$PROMPT_COMMAND")
+fi
+
+# Directories searched for project markers: the current directory, the Git
+# root, and the root's direct subdirectories (monorepos keep manifests one
+# level down, e.g. native/Cargo.toml). Runs only in the background worker.
+_termix_scan_dirs=()
+_termix_set_scan_dirs() {
+    local root="" dir count=0
+    _termix_scan_dirs=("$PWD")
+    root=$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null) || root=""
+    [[ -n "$root" ]] || return
+    [[ "$root" != "$PWD" ]] && _termix_scan_dirs+=("$root")
+    for dir in "$root"/*/; do
+        dir="${dir%/}"
+        [[ -d "$dir" && ! -L "$dir" ]] || continue
+        _termix_scan_dirs+=("$dir")
+        ((++count >= 32)) && break
+    done
+}
+
+# True when any scanned directory contains one of the given names.
+_termix_has() {
+    local dir name
+    for dir in "${_termix_scan_dirs[@]}"; do
+        for name in "$@"; do
+            [[ -e "$dir/$name" ]] && return 0
+        done
+    done
+    return 1
+}
+
+_termix_detect_dev_context() {
+    local context="" version=""
+    _termix_set_scan_dirs
+    if _termix_has Cargo.toml rust-toolchain.toml rust-toolchain && command -v cargo >/dev/null 2>&1; then
+        version=$(rustc --version 2>/dev/null) || version=""
+        version="${version#rustc }"
+        version="${version%% *}"
+        version="${version%.*}"
+        if [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            context+=" [rust:$version]"
+        else
+            context+=" [rust]"
+        fi
+    fi
+    if _termix_has package.json pnpm-lock.yaml yarn.lock package-lock.json && command -v node >/dev/null 2>&1; then
+        version=$(node --version 2>/dev/null) || version=""
+        if [[ "$version" =~ ^v?[0-9][a-zA-Z0-9._+-]*$ ]]; then
+            version="${version#v}"
+            context+=" [node:${version%%.*}]"
+        else
+            context+=" [node]"
+        fi
+    fi
+    if _termix_has go.mod && command -v go >/dev/null 2>&1; then context+=" [go]"; fi
+    if _termix_has pyproject.toml requirements.txt setup.py .venv && command -v python3 >/dev/null 2>&1; then context+=" [python]"; fi
+    if _termix_has pom.xml && command -v mvn >/dev/null 2>&1; then context+=" [maven]"; fi
+    if _termix_has pom.xml build.gradle build.gradle.kts settings.gradle settings.gradle.kts && command -v java >/dev/null 2>&1; then context+=" [java]"; fi
+    if _termix_has build.gradle build.gradle.kts settings.gradle settings.gradle.kts && { command -v gradle >/dev/null 2>&1 || _termix_has gradlew; }; then context+=" [gradle]"; fi
+    if _termix_has Dockerfile compose.yaml compose.yml docker-compose.yml docker-compose.yaml && command -v docker >/dev/null 2>&1; then context+=" [docker]"; fi
+    if _termix_has main.tf terraform.tf .terraform && command -v terraform >/dev/null 2>&1; then context+=" [terraform]"; fi
+    if _termix_has k8s kubernetes Chart.yaml kustomization.yaml deployment.yaml && command -v kubectl >/dev/null 2>&1; then context+=" [k8s]"; fi
+    printf '%s' "$context"
+}
+
+_termix_refresh_git() {
+    [[ -n "$_termix_runtime_dir" ]] || return
+    if [[ -n "$_termix_git_pid" ]] && kill -0 "$_termix_git_pid" 2>/dev/null; then
+        return
+    fi
+    if [[ -n "$_termix_git_pid" ]]; then
+        wait "$_termix_git_pid" 2>/dev/null || :
+        _termix_git_pid=""
+    fi
+
+    local current_dir="$PWD"
+    local cache_file="$_termix_cache_file"
+    _termix_cache_dir="$current_dir"
+    (
+        local temporary="${cache_file}.tmp"
+        local project_root=""
+        local project_id=""
+        project_root=$(git -C "$current_dir" rev-parse --show-toplevel 2>/dev/null) || :
+        if [[ -n "$project_root" ]]; then
+            project_id=$(printf '%s' "$project_root" | sha256sum)
+            project_id="${project_id%% *}"
+        fi
+        {
+            printf '%s\n%s\n' "$current_dir" "$project_id"
+            git -C "$current_dir" -c core.fsmonitor=false status \
+                --porcelain=v2 --branch --ahead-behind --untracked-files=normal 2>/dev/null || :
+            printf '# termix.dev %s\n' "$(_termix_detect_dev_context)"
+        } > "$temporary" || exit
+        mv -f -- "$temporary" "$cache_file"
+    ) &
+    _termix_git_pid=$!
+    # Drop the worker from the job table so Bash never prints "[1]+ Done ...".
+    disown "$_termix_git_pid" 2>/dev/null || :
+}
+
+# When the cache has nothing for this directory yet (new terminal, cd), wait
+# for the background worker so the first prompt already shows Git and tools.
+# Bounded to 300 ms; a slow repository falls back to the next prompt.
+_termix_wait_for_context() {
+    [[ -n "$_termix_git_pid" && -n "$_termix_sleep_fd" ]] || return
+    local line="" tries
+    for ((tries = 0; tries < 30; tries++)); do
+        line=""
+        { IFS= read -r line < "$_termix_cache_file"; } 2>/dev/null
+        [[ "$line" == "$PWD" ]] && return
+        kill -0 "$_termix_git_pid" 2>/dev/null || return
+        read -rt 0.01 -u "$_termix_sleep_fd" _ 2>/dev/null
+    done
+}
+
+# OSC 7: tell TermiX the current directory (percent-encoded file URI) so tab
+# titles, the status bar, and new tabs or splits follow `cd`.
+_termix_report_directory() {
+    local LC_ALL=C path="$PWD" encoded="" char index
+    for ((index = 0; index < ${#path}; index++)); do
+        char="${path:index:1}"
+        case "$char" in
+            [a-zA-Z0-9/._~-]) encoded+="$char" ;;
+            *) printf -v char '%%%02X' "'$char"; encoded+="$char" ;;
+        esac
+    done
+    printf '\e]7;file://%s%s\e\\' "${HOSTNAME:-}" "$encoded"
+}
+
+# "3s", "2m05s", "1h02m".
+_termix_format_duration() {
+    local seconds=$(($1 / 1000))
+    if ((seconds < 60)); then
+        _termix_duration_text="${seconds}s"
+    elif ((seconds < 3600)); then
+        printf -v _termix_duration_text '%dm%02ds' $((seconds / 60)) $((seconds % 60))
+    else
+        printf -v _termix_duration_text '%dh%02dm' $((seconds / 3600)) $((seconds % 3600 / 60))
+    fi
+}
+
+_termix_prompt() {
+    # Captured first: every later command overwrites $?.
+    local last_status=$?
+    _termix_prompt_status=""
+    ((last_status != 0)) && _termix_prompt_status=$'\001\e[31m\002 ✗ '"${last_status}"$'\001\e[0m\002'
+    # PS0 stores the start time (microseconds) when a command line runs.
+    local duration_ms=0
+    if [[ -n "${_termix_command_start:-}" && -n "${EPOCHREALTIME:-}" ]]; then
+        duration_ms=$(((${EPOCHREALTIME/[.,]/} - _termix_command_start) / 1000))
+        _termix_command_start=""
+    fi
+    _termix_prompt_duration=""
+    if ((duration_ms >= 2000)); then
+        _termix_format_duration "$duration_ms"
+        _termix_prompt_duration=$'\001\e[90m\002 took '"${_termix_duration_text}"$'\001\e[0m\002'
+    fi
+    # TermiX reads the status for the tab marker and finished-command checks.
+    [[ -n "${TERMIX_STATUS_FILE:-}" ]] &&
+        printf '%s %s\n' "$last_status" "$duration_ms" >"$TERMIX_STATUS_FILE" 2>/dev/null
+    _termix_report_directory
+    _termix_refresh_git
+    _termix_wait_for_context
+    local command
+    for command in "${_termix_user_prompt_command[@]}"; do
+        eval "$command"
+    done
+
+    local branch=""
+    local ahead=0
+    local behind=0
+    local modified=0
+    local untracked=0
+    local conflicts=0
+    local line directory history_project record xy count dev_text=""
+    if [[ "$_termix_cache_dir" == "$PWD" && -r "$_termix_cache_file" ]]; then
+        {
+            IFS= read -r directory || :
+            IFS= read -r history_project || :
+            while IFS= read -r line; do
+                case "$line" in
+                    "# termix.dev "*) dev_text="${line#\# termix.dev }" ;;
+                    "# branch.head "*)
+                        branch="${line#\# branch.head }"
+                        [[ "$branch" == "(detached)" ]] && branch="detached"
+                        ;;
+                    "# branch.ab "*)
+                        for count in ${line#"# branch.ab "}; do
+                            case "$count" in
+                                +*) ahead="${count#+}" ;;
+                                -*) behind="${count#-}" ;;
+                            esac
+                        done
+                        ;;
+                    "? "*)
+                        ((untracked += 1))
+                        ;;
+                    "1 "*|"2 "*)
+                        read -r record xy _ <<< "$line"
+                        [[ "$xy" != ".." ]] && ((modified += 1))
+                        ;;
+                    "u "*)
+                        read -r record xy _ <<< "$line"
+                        ((modified += 1))
+                        ((conflicts += 1))
+                        ;;
+                esac
+            done
+        } < "$_termix_cache_file"
+        if [[ "$directory" != "$PWD" ]]; then
+            branch=""
+            history_project=""
+            dev_text=""
+        fi
+    fi
+
+    if [[ -n "$directory" && "$directory" == "$PWD" && "$history_project" != "$_termix_history_project" ]]; then
+        history -a 2>/dev/null || :
+        if [[ -n "$history_project" ]]; then
+            local state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/termix/bash-history"
+            if mkdir -p -m 700 -- "$state_dir" 2>/dev/null
+                [[ -d "$state_dir" && ! -L "$state_dir" && -O "$state_dir" ]]; then
+                chmod 700 -- "$state_dir" 2>/dev/null || :
+                local project_history="$state_dir/$history_project"
+                if [[ ! -e "$project_history" && ! -L "$project_history" ]]; then
+                    (umask 077; : > "$project_history")
+                fi
+                if [[ -f "$project_history" && ! -L "$project_history" && -O "$project_history" ]]; then
+                    chmod 600 -- "$project_history" 2>/dev/null || :
+                    HISTFILE="$project_history"
+                    history -c
+                    history -r
+                    _termix_history_project="$history_project"
+                fi
+            fi
+        else
+            HISTFILE="$_termix_default_histfile"
+            history -c
+            history -r
+            _termix_history_project=""
+        fi
+    fi
+
+    # Two-line prompt: ╭─ dir on branch markers via tools / ╰─❯
+    # Colors are ANSI indexes, so they follow the TermiX theme palette;
+    # \001/\002 mark them as zero-width for readline.
+    local reset=$'\001\e[0m\002' dim=$'\001\e[90m\002' green=$'\001\e[32m\002'
+    local yellow=$'\001\e[33m\002' red=$'\001\e[31m\002' cyan=$'\001\e[36m\002'
+    local blue=$'\001\e[34m\002' magenta=$'\001\e[35m\002'
+
+    _termix_prompt_git=""
+    if [[ -n "$branch" ]]; then
+        local branch_color="$green"
+        if ((conflicts > 0)); then
+            branch_color="$red"
+        elif ((modified > 0 || untracked > 0)); then
+            branch_color="$yellow"
+        fi
+        _termix_prompt_git=" ${dim}on${reset} ${branch_color}${branch}${reset}"
+        ((modified == 0 && untracked == 0 && conflicts == 0)) && _termix_prompt_git+=" ${green}✔${reset}"
+        ((conflicts > 0)) && _termix_prompt_git+=" ${red}✖ ${conflicts}${reset}"
+        ((modified > 0)) && _termix_prompt_git+=" ${yellow}✚ ${modified}${reset}"
+        ((untracked > 0)) && _termix_prompt_git+=" ${dim}…${untracked}${reset}"
+        if ((ahead > 0 || behind > 0)); then
+            local sync=""
+            ((ahead > 0)) && sync="⇡${ahead}"
+            ((behind > 0)) && sync+="${sync:+ }⇣${behind}"
+            _termix_prompt_git+=" ${cyan}${sync}${reset}"
+        fi
+    fi
+
+    _termix_prompt_dev=""
+    local tools="" token name version
+    local -a tokens=()
+    read -r -a tokens <<< "$dev_text"
+    for token in "${tokens[@]}"; do
+        token="${token#[}"
+        token="${token%]}"
+        name="${token%%:*}"
+        version=""
+        [[ "$token" == *:* ]] && version=" ${token#*:}"
+        case "$name" in
+            rust) tools+=" ${red}🦀 rust${version}${reset}" ;;
+            node) tools+=" ${green}⬢ node${version}${reset}" ;;
+            python) tools+=" ${yellow}🐍 python${version}${reset}" ;;
+            go) tools+=" ${cyan}🐹 go${version}${reset}" ;;
+            docker) tools+=" ${blue}🐳 docker${reset}" ;;
+            java | maven | gradle) tools+=" ${red}☕ ${name}${reset}" ;;
+            k8s) tools+=" ${blue}☸ k8s${reset}" ;;
+            terraform) tools+=" ${magenta}◆ terraform${reset}" ;;
+            *) tools+=" ${dim}${name}${reset}" ;;
+        esac
+    done
+    [[ -n "$tools" ]] && _termix_prompt_dev=" ${dim}via${reset}${tools}"
+
+    # Presentation mode (TermiX): only the folder name, no Git details.
+    local presenting=""
+    [[ -n "${TERMIX_PRESENTATION_FILE:-}" && -e "$TERMIX_PRESENTATION_FILE" ]] && presenting=1
+    [[ -n "$presenting" ]] && _termix_prompt_git=""
+    if shopt -q promptvars; then
+        # Reference the variables so branch names are never re-expanded by the prompt.
+        PS1='\[\e[90m\]╭─\[\e[0m\] \[\e[1;34m\]\w\[\e[0m\]${_termix_prompt_git}${_termix_prompt_dev}${_termix_prompt_status}${_termix_prompt_duration}\n\[\e[90m\]╰─\[\e[0m\]\[\e[1;95m\]❯\[\e[0m\] '
+    else
+        PS1="\[\e[90m\]╭─\[\e[0m\] \[\e[1;34m\]\w\[\e[0m\]${_termix_prompt_git//\\/\\\\}${_termix_prompt_dev}${_termix_prompt_status}${_termix_prompt_duration}\n\[\e[90m\]╰─\[\e[0m\]\[\e[1;95m\]❯\[\e[0m\] "
+    fi
+    # A blank line separates each command's output from the next prompt (not before the first).
+    [[ -n "$presenting" ]] && PS1="${PS1//\\w/\\W}"
+    [[ -n "${_termix_prompt_drawn:-}" ]] && PS1="\n${PS1}"
+    _termix_prompt_drawn=1
+}
+
+PROMPT_COMMAND=_termix_prompt
+# Bash 5: PS0 is expanded when a command line starts running. The subscript
+# of the never-set array records the start time and expands to nothing.
+if [[ -n "${EPOCHREALTIME:-}" ]]; then
+    PS0="${PS0:-}"'${_termix_no_array[_termix_command_start=${EPOCHREALTIME/[.,]/}]}'
+fi

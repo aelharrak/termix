@@ -1,0 +1,22 @@
+[package]
+name = "termix"
+version = "1.0.0"
+description = "A lightweight, customizable native desktop terminal"
+authors = ["Amine El Harrak and TermiX contributors"]
+license = "MIT"
+edition = "2024"
+
+[dependencies]
+gtk = { package = "gtk4", version = "=0.11.5", features = ["v4_14"] }
+# v0_76: native right-click context menu (vte_terminal_set_context_menu_model).
+vte = { package = "vte4", version = "=0.10.0", features = ["v0_76"] }
+# termios of a pane's pty (password prompts are never broadcast); already a
+# dependency of glib, so nothing new is downloaded or built.
+libc = "0.2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
