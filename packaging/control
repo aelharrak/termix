@@ -1,0 +1,12 @@
+Package: termix
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: @ARCHITECTURE@
+Maintainer: Amine El Harrak <amine.elharrak@gmail.com>
+Depends: libgtk-4-1 (>= 4.14), libvte-2.91-gtk4-0 (>= 0.76)
+Recommends: git, bash-completion
+Homepage: https://github.com/aelharrak/termix
+Description: lightweight native desktop terminal
+ TermiX is a native GTK terminal with tabs, split panes, Git status,
+ and configurable appearance.

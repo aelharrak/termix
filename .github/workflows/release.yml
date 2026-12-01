@@ -1,0 +1,62 @@
+name: Release
+
+# Pushing a tag such as v0.2.0 builds the Debian package, a CycloneDX SBOM,
+# and checksums, attests their provenance (Sigstore, verifiable with
+# `gh attestation verify FILE --repo aelharrak/termix`), and publishes a GitHub
+# release with that version's CHANGELOG.md section as notes.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK 4 and VTE
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libvte-2.91-gtk4-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check that the tag matches Cargo.toml
+        run: |
+          version="$(awk -F '"' '/^version =/ { print $2; exit }' native/Cargo.toml)"
+          test "v$version" = "$GITHUB_REF_NAME" || {
+            echo "Tag $GITHUB_REF_NAME does not match version $version in native/Cargo.toml" >&2
+            exit 1
+          }
+      - run: cargo test --manifest-path native/Cargo.toml
+      - run: ./scripts/build-deb.sh
+      - name: SBOM (CycloneDX) and checksums
+        run: |
+          cargo install cargo-cyclonedx --locked
+          cargo cyclonedx --manifest-path native/Cargo.toml --format json --override-filename termix.cdx
+          mv native/termix.cdx.json .
+          cp native/target/debian/termix_*.deb .
+          sha256sum termix_*.deb termix.cdx.json > SHA256SUMS
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            termix_*.deb
+            termix.cdx.json
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v version="$version" '
+            $0 ~ "^## \\[" version "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || echo "See CHANGELOG.md." > notes.md
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" termix_*.deb termix.cdx.json SHA256SUMS \
+            --title "TermiX $GITHUB_REF_NAME" --notes-file notes.md
