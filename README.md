@@ -192,7 +192,17 @@ The binary is written to `native/target/release/termix`.
 
 ## Debian package
 
-Build an Ubuntu 26.04 `.deb` with:
+Install from the APT repository, so `apt upgrade` keeps TermiX up to date:
+
+```bash
+sudo install -d /etc/apt/keyrings
+curl -fsSL https://aelharrak.github.io/termix/apt/termix-archive-keyring.asc | sudo tee /etc/apt/keyrings/termix.asc > /dev/null
+echo "deb [signed-by=/etc/apt/keyrings/termix.asc] https://aelharrak.github.io/termix/apt stable main" | sudo tee /etc/apt/sources.list.d/termix.list
+sudo apt update && sudo apt install termix
+termix
+```
+
+Or build an Ubuntu 26.04 `.deb` with:
 
     ./scripts/build-deb.sh
 

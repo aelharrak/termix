@@ -463,6 +463,7 @@ split-right = "&lt;Alt&gt;e"</pre>
     <figure class="term">
       <div class="term-bar"><span>~</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
       <div class="term-body">
+      <p class="term-line cmd">sudo install -d /etc/apt/keyrings</p>
       <p class="term-line cmd">curl -fsSL https://aelharrak.github.io/termix/apt/termix-archive-keyring.asc | sudo tee /etc/apt/keyrings/termix.asc &gt; /dev/null</p>
       <p class="term-line cmd">echo "deb [signed-by=/etc/apt/keyrings/termix.asc] https://aelharrak.github.io/termix/apt stable main" | sudo tee /etc/apt/sources.list.d/termix.list</p>
       <p class="term-line cmd">sudo apt update &amp;&amp; sudo apt install termix</p>
