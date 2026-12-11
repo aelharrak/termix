@@ -14,6 +14,7 @@
 <meta property="og:image" content="https://aelharrak.github.io/termix/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TermiX split panes with Git-aware prompts">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TermiX — a fast, native terminal for Linux">
 <meta name="twitter:description" content="Rust + GTK 4 + VTE. Split panes, command palette, Git-aware prompts, session restore, 8 themes.">
@@ -71,7 +72,7 @@ nav ul a.gh:hover { color: #fff; background: #2848b8; }
 .theme-toggle:hover { color: var(--text); }
 .theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme="light"] .theme-toggle .sun, :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
-@media (max-width: 760px) { nav ul li:not(:last-child) { display: none; } }
+@media (max-width: 760px) { nav .wrap { gap: 12px; } nav ul { gap: 12px; } nav ul li:not(:nth-last-child(-n+2)) { display: none; } }
 
 /* eyebrow pill, as on OrbiSys */
 .eyebrow { display: inline-block; font: 650 12px var(--sans); text-transform: uppercase; letter-spacing: .04em; color: var(--accent-ink); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 999px; padding: 6px 12px; margin-bottom: 16px; }
@@ -81,7 +82,7 @@ nav ul a.gh:hover { color: #fff; background: #2848b8; }
 .hero-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
 .hero-grid > * { min-width: 0; }
 h1 { font-size: clamp(2.4rem, 5vw, 3.85rem); line-height: 1.05; margin: 0 0 20px; letter-spacing: -.055em; }
-h1 .hl { color: var(--accent-ink); }
+.hl { color: var(--accent-ink); }
 .lead { margin: 0; color: var(--muted); font-size: 1.15rem; max-width: 520px; }
 .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 32px 0 0; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 10px; font: 650 15px var(--sans); text-decoration: none; border: 1px solid var(--border); color: var(--text); background: var(--surface); transition: background-color .2s var(--ease), border-color .2s var(--ease); }
@@ -232,7 +233,7 @@ dialog p { color: #fff; text-align: center; margin: 10px 0 0; }
         </div>
       </div>
       <figure>
-        <img class="shot" src="screenshots/split.png" alt="TermiX with three split panes and Git-aware prompts" width="1000" height="680">
+        <img class="shot" src="screenshots/split.png" alt="TermiX with three split panes and Git-aware prompts" width="1000" height="680" fetchpriority="high">
         <figcaption><b>Split panes.</b> Three shells side by side, each with its own Git-aware prompt and status bar.</figcaption>
       </figure>
     </div>
@@ -361,14 +362,14 @@ dialog p { color: #fff; text-align: center; margin: 10px 0 0; }
     <h2>8 built-in themes — or your own</h2>
     <p class="sub">Follow the desktop light/dark style automatically, import base16 YAML or iTerm2 <code>.itermcolors</code>, and get a warning when contrast drops below 4.5:1.</p>
     <div class="tabs" role="tablist" aria-label="Themes">
-      <button role="tab" aria-selected="true" data-shot="hero">catppuccin</button>
-      <button role="tab" aria-selected="false" data-shot="theme-dracula">dracula</button>
-      <button role="tab" aria-selected="false" data-shot="theme-nord">nord</button>
-      <button role="tab" aria-selected="false" data-shot="theme-gruvbox">gruvbox</button>
-      <button role="tab" aria-selected="false" data-shot="theme-tokyo-night">tokyo-night</button>
-      <button role="tab" aria-selected="false" data-shot="theme-dark">dark</button>
-      <button role="tab" aria-selected="false" data-shot="theme-light">light</button>
-      <button role="tab" aria-selected="false" data-shot="theme-high-contrast">high-contrast</button>
+      <button type="button" role="tab" aria-selected="true" aria-controls="theme-shot" data-shot="hero">catppuccin</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="theme-shot" tabindex="-1" data-shot="theme-dracula">dracula</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="theme-shot" tabindex="-1" data-shot="theme-nord">nord</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="theme-shot" tabindex="-1" data-shot="theme-gruvbox">gruvbox</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="theme-shot" tabindex="-1" data-shot="theme-tokyo-night">tokyo-night</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="theme-shot" tabindex="-1" data-shot="theme-dark">dark</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="theme-shot" tabindex="-1" data-shot="theme-light">light</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="theme-shot" tabindex="-1" data-shot="theme-high-contrast">high-contrast</button>
     </div>
     <img id="theme-shot" class="shot" src="screenshots/hero.png" alt="TermiX with the catppuccin theme" width="1000" height="680">
   </div>
@@ -435,19 +436,18 @@ split-right = "&lt;Alt&gt;e"</pre>
 <section id="install" class="install alt">
   <div class="wrap">
     <span class="eyebrow">Install</span>
-    <h2>One command, <span class="hl">that's it</span></h2>
+    <h2>Get <span class="hl">TermiX</span></h2>
     <p class="sub">TermiX uses your system's GTK 4 and VTE — nothing bundled</p>
 
     <div class="tabs" role="tablist" aria-label="Installation method">
-      <button class="tab" type="button" data-tab="deb" role="tab" aria-selected="true" aria-controls="deb">Ubuntu / Debian</button>
-      <button class="tab" type="button" data-tab="rpm" role="tab" aria-selected="false" aria-controls="rpm">Fedora / openSUSE</button>
-      <button class="tab" type="button" data-tab="arch" role="tab" aria-selected="false" aria-controls="arch">Arch Linux</button>
-      <button class="tab" type="button" data-tab="alpine" role="tab" aria-selected="false" aria-controls="alpine">Alpine Linux</button>
-      <button class="tab" type="button" data-tab="source" role="tab" aria-selected="false" aria-controls="source">From source</button>
-      <button class="tab" type="button" data-tab="flatpak" role="tab" aria-selected="false" aria-controls="flatpak">Flatpak</button>
+      <button class="tab" type="button" id="tab-deb" role="tab" aria-selected="true" aria-controls="deb">Ubuntu / Debian</button>
+      <button class="tab" type="button" id="tab-fedora" role="tab" aria-selected="false" aria-controls="fedora" tabindex="-1">Fedora</button>
+      <button class="tab" type="button" id="tab-arch" role="tab" aria-selected="false" aria-controls="arch" tabindex="-1">Arch Linux</button>
+      <button class="tab" type="button" id="tab-source" role="tab" aria-selected="false" aria-controls="source" tabindex="-1">From source</button>
+      <button class="tab" type="button" id="tab-flatpak" role="tab" aria-selected="false" aria-controls="flatpak" tabindex="-1">Flatpak</button>
     </div>
 
-    <div class="tab-panel" id="deb" role="tabpanel">
+    <div class="tab-panel" id="deb" role="tabpanel" aria-labelledby="tab-deb">
     <p class="sub">Download the package from the latest release, then install it:</p>
     <p class="inst-dl"><a class="btn" href="https://github.com/aelharrak/termix/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>termix_1.0.0_amd64.deb</a></p>
     <figure class="term">
@@ -459,69 +459,35 @@ split-right = "&lt;Alt&gt;e"</pre>
       <p class="term-line cmd last">termix</p>
       </div>
     </figure>
-    <p class="sub">Or add the APT repository, so <code>apt upgrade</code> keeps TermiX up to date:</p>
-    <figure class="term">
-      <div class="term-bar"><span>~</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
-      <div class="term-body">
-      <p class="term-line cmd">sudo install -d /etc/apt/keyrings</p>
-      <p class="term-line cmd">curl -fsSL https://aelharrak.github.io/termix/apt/termix-archive-keyring.asc | sudo tee /etc/apt/keyrings/termix.asc &gt; /dev/null</p>
-      <p class="term-line cmd">echo "deb [signed-by=/etc/apt/keyrings/termix.asc] https://aelharrak.github.io/termix/apt stable main" | sudo tee /etc/apt/sources.list.d/termix.list</p>
-      <p class="term-line cmd">sudo apt update &amp;&amp; sudo apt install termix</p>
-      <p class="term-line done">TermiX installed</p>
-      <p class="term-line cmd last">termix</p>
-      </div>
-    </figure>
+    <p class="sub">Each release also ships <code>SHA256SUMS</code> and a CycloneDX SBOM.</p>
     </div>
-    <div class="tab-panel" id="rpm" role="tabpanel" hidden>
-    <p class="sub">Download the package from the latest release, then install it:</p>
-    <p class="inst-dl"><a class="btn" href="https://github.com/aelharrak/termix/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>termix-1.0.0-1.x86_64.rpm</a></p>
-    <figure class="term">
-      <div class="term-bar"><span>~/Downloads</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
-      <div class="term-body">
-      <p class="term-line cmd">sudo dnf install ./termix-1.0.0-1.x86_64.rpm</p>
-      <p class="term-line cmd">sudo zypper install ./termix-1.0.0-1.x86_64.rpm</p>
-      <p class="term-line out">Installing the package…</p>
-      <p class="term-line done">TermiX installed</p>
-      <p class="term-line cmd last">termix</p>
-      </div>
-    </figure>
-    <p class="sub">Use <code>dnf</code> on Fedora, <code>zypper</code> on openSUSE.</p>
-    </div>
-    <div class="tab-panel" id="arch" role="tabpanel" hidden>
-    <p class="sub">From the AUR, with your helper or by hand:</p>
-    <figure class="term">
-      <div class="term-bar"><span>~</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
-      <div class="term-body">
-      <p class="term-line cmd">yay -S termix</p>
-      <p class="term-line out">Building the package…</p>
-      <p class="term-line done">TermiX installed</p>
-      <p class="term-line cmd last">termix</p>
-      </div>
-    </figure>
+    <div class="tab-panel" id="fedora" role="tabpanel" aria-labelledby="tab-fedora" hidden>
+    <p class="sub">No <code>.rpm</code> is published yet. Build TermiX with the system GTK 4 and VTE:</p>
     <figure class="term">
       <div class="term-bar"><span>~/src</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
       <div class="term-body">
-      <p class="term-line cmd">git clone https://aur.archlinux.org/termix.git</p>
-      <p class="term-line cmd">cd termix &amp;&amp; makepkg -si</p>
-      <p class="term-line cmd last">termix</p>
+      <p class="term-line cmd">sudo dnf install git gcc cargo rust gtk4-devel vte291-gtk4-devel</p>
+      <p class="term-line cmd">git clone https://github.com/aelharrak/termix &amp;&amp; cd termix</p>
+      <p class="term-line cmd">cargo build --release --manifest-path native/Cargo.toml</p>
+      <p class="term-line cmd last">./native/target/release/termix</p>
       </div>
     </figure>
     </div>
-    <div class="tab-panel" id="alpine" role="tabpanel" hidden>
-    <p class="sub">Download the package from the latest release, then install it:</p>
-    <p class="inst-dl"><a class="btn" href="https://github.com/aelharrak/termix/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>termix-1.0.0-r0.apk</a></p>
+    <div class="tab-panel" id="arch" role="tabpanel" aria-labelledby="tab-arch" hidden>
+    <p class="sub">Not on the AUR yet. Build the package from the <code>PKGBUILD</code> in the repository:</p>
     <figure class="term">
-      <div class="term-bar"><span>~/Downloads</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
+      <div class="term-bar"><span>~/src</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
       <div class="term-body">
-      <p class="term-line cmd">sudo apk add --allow-untrusted ./termix-1.0.0-r0.apk</p>
-      <p class="term-line out">Installing the package…</p>
+      <p class="term-line cmd">sudo pacman -S --needed base-devel git</p>
+      <p class="term-line cmd">git clone https://github.com/aelharrak/termix &amp;&amp; cd termix/packaging/aur</p>
+      <p class="term-line cmd">makepkg -si</p>
       <p class="term-line done">TermiX installed</p>
       <p class="term-line cmd last">termix</p>
       </div>
     </figure>
     </div>
-    <div class="tab-panel" id="source" role="tabpanel" hidden>
-    <p class="sub">Requires Rust 1.85+ (<a href="https://rustup.rs">rustup.rs</a>), GTK 4 ≥ 4.14 and VTE ≥ 0.76.</p>
+    <div class="tab-panel" id="source" role="tabpanel" aria-labelledby="tab-source" hidden>
+    <p class="sub">Requires Rust 1.85+ (<a href="https://rustup.rs">rustup.rs</a>), GTK 4 ≥ 4.14 and VTE ≥ 0.76. On Ubuntu or Debian:</p>
     <figure class="term">
       <div class="term-bar"><span>~/src</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
       <div class="term-body">
@@ -532,48 +498,31 @@ split-right = "&lt;Alt&gt;e"</pre>
       </div>
     </figure>
     </div>
-    <div class="tab-panel" id="flatpak" role="tabpanel" hidden>
-    <p class="sub">Experimental Flatpak build:</p>
+    <div class="tab-panel" id="flatpak" role="tabpanel" aria-labelledby="tab-flatpak" hidden>
+    <p class="sub">Not on Flathub yet. The experimental Flatpak builds from a clone of the repository:</p>
     <figure class="term">
-      <div class="term-bar"><span>~</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
+      <div class="term-bar"><span>~/src</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
       <div class="term-body">
-      <p class="term-line cmd">flatpak install flathub dev.termix.terminal</p>
-      <p class="term-line done">TermiX installed</p>
+      <p class="term-line cmd">git clone https://github.com/aelharrak/termix &amp;&amp; cd termix</p>
+      <p class="term-line cmd">flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/dev.termix.terminal.yml</p>
       <p class="term-line cmd last">flatpak run dev.termix.terminal</p>
       </div>
     </figure>
-    <p class="sub">Or build it from a clone of the repository:</p>
-    <figure class="term">
-      <div class="term-bar"><span>~/src/termix</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
-      <div class="term-body">
-      <p class="term-line cmd">flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/dev.termix.terminal.yml</p>
-      </div>
-    </figure>
+    <p class="sub">Inside the sandbox TermiX cannot see host processes, so tab titles show directories and finished-command notifications are off.</p>
     </div>
 
     <div class="uninstall" id="uninstall">
       <h3>Uninstall TermiX</h3>
-      <p class="sub">Remove TermiX with the command for your distribution:</p>
+      <p class="sub">Remove TermiX with the command for how you installed it:</p>
       <table class="dist">
-        <thead><tr><th>Distribution</th><th>Command</th><th><span class="sr-only">Copy</span></th></tr></thead>
+        <thead><tr><th>Installed with</th><th>Command</th><th><span class="sr-only">Copy</span></th></tr></thead>
         <tbody>
-          <tr><td>Ubuntu / Debian</td><td><code>sudo apt remove termix</code></td><td><button class="copy" type="button" data-copy="sudo apt remove termix" aria-label="Copy: sudo apt remove termix">Copy</button></td></tr>
-          <tr><td>Fedora</td><td><code>sudo dnf remove termix</code></td><td><button class="copy" type="button" data-copy="sudo dnf remove termix" aria-label="Copy: sudo dnf remove termix">Copy</button></td></tr>
-          <tr><td>openSUSE</td><td><code>sudo zypper remove termix</code></td><td><button class="copy" type="button" data-copy="sudo zypper remove termix" aria-label="Copy: sudo zypper remove termix">Copy</button></td></tr>
-          <tr><td>Arch Linux</td><td><code>sudo pacman -R termix</code></td><td><button class="copy" type="button" data-copy="sudo pacman -R termix" aria-label="Copy: sudo pacman -R termix">Copy</button></td></tr>
-          <tr><td>Alpine Linux</td><td><code>sudo apk del termix</code></td><td><button class="copy" type="button" data-copy="sudo apk del termix" aria-label="Copy: sudo apk del termix">Copy</button></td></tr>
+          <tr><td>.deb package</td><td><code>sudo apt remove termix</code></td><td><button class="copy" type="button" data-copy="sudo apt remove termix" aria-label="Copy: sudo apt remove termix">Copy</button></td></tr>
+          <tr><td>Arch PKGBUILD</td><td><code>sudo pacman -R termix</code></td><td><button class="copy" type="button" data-copy="sudo pacman -R termix" aria-label="Copy: sudo pacman -R termix">Copy</button></td></tr>
           <tr><td>Flatpak</td><td><code>flatpak uninstall dev.termix.terminal</code></td><td><button class="copy" type="button" data-copy="flatpak uninstall dev.termix.terminal" aria-label="Copy: flatpak uninstall dev.termix.terminal">Copy</button></td></tr>
         </tbody>
       </table>
       <p class="sub">Built from source? Close TermiX, then delete the cloned folder.</p>
-      <p class="sub">Added the APT repository? Remove it separately:</p>
-    <figure class="term">
-      <div class="term-bar"><span>~</span><button class="copy" type="button" aria-label="Copy commands">Copy</button></div>
-      <div class="term-body">
-      <p class="term-line cmd">sudo rm /etc/apt/sources.list.d/termix.list /etc/apt/keyrings/termix.asc</p>
-      <p class="term-line cmd last">sudo apt update</p>
-      </div>
-    </figure>
       <p class="sub">Your settings stay in <code>~/.config/termix</code>. Delete that folder too for a clean slate.</p>
     </div>
   </div>
@@ -592,14 +541,19 @@ split-right = "&lt;Alt&gt;e"</pre>
 </dialog>
 
 <script>
+// Screenshots enlarge on click, Enter or Space; the dialog returns focus to the shot on close
 const zoom = document.getElementById('zoom');
-document.addEventListener('click', e => {
-  const img = e.target.closest('img.shot');
-  if (!img) return;
+const shots = document.querySelectorAll('img.shot');
+shots.forEach(img => { img.tabIndex = 0; img.setAttribute('role', 'button'); });
+const enlarge = img => {
   zoom.querySelector('img').src = img.src;
   zoom.querySelector('img').alt = img.alt;
   zoom.querySelector('p').textContent = img.alt;
   zoom.showModal();
+};
+document.addEventListener('click', e => { const img = e.target.closest('img.shot'); if (img) enlarge(img); });
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('img.shot')) { e.preventDefault(); enlarge(e.target); }
 });
 zoom.addEventListener('click', e => { if (e.target === zoom) zoom.close(); });
 
@@ -613,25 +567,31 @@ document.addEventListener('click', async e => {
   setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('done'); }, 1600);
 });
 
-// Tab switching for install section
-document.querySelectorAll('.tabs .tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tabs .tab').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-    document.querySelectorAll('.tab-panel').forEach(p => { p.classList.remove('active'); p.hidden = true; });
-    btn.classList.add('active');
-    btn.setAttribute('aria-selected', 'true');
-    const panel = document.getElementById(btn.dataset.tab);
-    if (panel) { panel.classList.add('active'); panel.hidden = false; }
+// Tab lists (themes, install): click selects, arrows/Home/End move between tabs (WAI-ARIA tabs pattern)
+const themeShot = document.getElementById('theme-shot');
+const select = tab => {
+  const tabs = [...tab.closest('[role=tablist]').querySelectorAll('[role=tab]')];
+  tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+  if (tab.dataset.shot) {
+    themeShot.src = `screenshots/${tab.dataset.shot}.png`;
+    themeShot.alt = `TermiX with the ${tab.textContent} theme`;
+  } else {
+    tabs.forEach(t => { document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab; });
+  }
+};
+document.querySelectorAll('[role=tablist]').forEach(list => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  list.addEventListener('click', e => { const tab = e.target.closest('[role=tab]'); if (tab) select(tab); });
+  list.addEventListener('keydown', e => {
+    const i = tabs.indexOf(document.activeElement);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (i < 0 || next === undefined) return;
+    e.preventDefault();
+    const tab = tabs[(next + tabs.length) % tabs.length];
+    tab.focus();
+    select(tab);
   });
 });
-
-const themeShot = document.getElementById('theme-shot');
-const themeTabs = [...document.querySelectorAll('[data-shot]')];
-themeTabs.forEach(b => b.addEventListener('click', () => {
-  themeTabs.forEach(t => t.setAttribute('aria-selected', t === b));
-  themeShot.src = `screenshots/${b.dataset.shot}.png`;
-  themeShot.alt = `TermiX with the ${b.textContent} theme`;
-}));
 
 // Dark/light mode toggle; initial theme is set in <head>
 const root = document.documentElement;
