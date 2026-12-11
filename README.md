@@ -4,6 +4,8 @@
 
 A lightweight, customizable native desktop terminal for Linux. The application UI is GTK 4 and the terminal surface is GNOME VTE for GTK 4. TermiX does not use a browser or WebView.
 
+Website, screenshots, and install commands: https://aelharrak.github.io/termix/
+
 ## Native prototype
 
 The Rust app opens a GTK window with native terminal tabs and side-by-side or stacked split panes. Each pane has its own VTE terminal and shell. Split and close controls follow the focused pane; closing a pane collapses its split container. The status bar shows the active directory and asynchronously refreshed Git branch, modified and untracked file counts, conflict count, and upstream ahead/behind counts; it colors the branch green when clean, yellow when changed, and red on conflicts. Bash, Zsh, and Fish panes show cached Git state and project tool markers, and each shell uses history scoped to Git repositories. TermiX loads each user's normal shell configuration and does not edit personal startup files. Git and developer context refresh in background workers and are read from private per-session caches. Theme, font, ligatures, background transparency, rounded corners, and scrollback are configurable in `$XDG_CONFIG_HOME/termix/config.ini` (normally `~/.config/termix/config.ini`). No Starship dependency is required.
@@ -192,7 +194,14 @@ The binary is written to `native/target/release/termix`.
 
 ## Debian package
 
-Install from the APT repository, so `apt upgrade` keeps TermiX up to date:
+Download `termix_1.0.0_amd64.deb` from the [latest release](https://github.com/aelharrak/termix/releases/latest) (with `SHA256SUMS` and a CycloneDX SBOM), then install it:
+
+```bash
+sudo apt install ./termix_1.0.0_amd64.deb
+termix
+```
+
+Once the APT repository is published (see Other packages), `apt upgrade` can keep TermiX up to date:
 
 ```bash
 sudo install -d /etc/apt/keyrings
@@ -211,10 +220,10 @@ The package is written to `native/target/debian/termix_<version>_<architecture>.
 ## Other packages
 
 - Flatpak (experimental): `packaging/flatpak/dev.termix.terminal.yml`. Shells, Git, and the editor run on the host through `flatpak-spawn`; inside the sandbox TermiX cannot see the host's processes, so tab titles show directories and close confirmation and finished-command notifications are off.
-- Arch Linux: `packaging/aur/PKGBUILD`. Fedora and openSUSE: `packaging/rpm/termix.spec`. Both need the published repository URL first.
+- Arch Linux: `packaging/aur/PKGBUILD` builds the `v1.0.0` release tarball: `cd packaging/aur && makepkg -si`. It is not on the AUR yet. Fedora and openSUSE: `packaging/rpm/termix.spec`; no `.rpm` is published yet, so build from source (see Requirements; on Fedora: `sudo dnf install git gcc cargo rust gtk4-devel vte291-gtk4-devel`).
 - Ubuntu PPA and Debian: `debian/` (offline build from crates vendored by `scripts/vendor.sh`).
 - A signed APT repository on GitHub Pages, built by `.github/workflows/pages.yml` from the releases once the `APT_SIGNING_KEY` secret exists.
-- docs/publishing.md lists the steps for GitHub, Flathub, the PPA, AUR, COPR, and Weblate; ROADMAP.md lists what comes next; `docs/site/` is the project site (home with a recorded demo, user guide, FAQ), published by `.github/workflows/pages.yml`; `scripts/make-demo.sh` re-records the demo.
+- docs/publishing.md lists the steps for GitHub, Flathub, the PPA, AUR, COPR, and Weblate; ROADMAP.md lists what comes next; `docs/site/` is the project site (features, screenshots, themes, shortcuts, install), published by `.github/workflows/pages.yml` when GitHub Pages uses "GitHub Actions" as its source; `scripts/make-demo.sh` re-records the demo.
 - Pushing a `v*` tag runs `.github/workflows/release.yml`, which builds the `.deb` and publishes a GitHub release with that version's CHANGELOG section.
 
 Changes are listed in CHANGELOG.md. CONTRIBUTING.md explains the checks, translations, and releases.
