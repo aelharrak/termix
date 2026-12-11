@@ -201,16 +201,6 @@ sudo apt install ./termix_1.0.0_amd64.deb
 termix
 ```
 
-Once the APT repository is published (see Other packages), `apt upgrade` can keep TermiX up to date:
-
-```bash
-sudo install -d /etc/apt/keyrings
-curl -fsSL https://aelharrak.github.io/termix/apt/termix-archive-keyring.asc | sudo tee /etc/apt/keyrings/termix.asc > /dev/null
-echo "deb [signed-by=/etc/apt/keyrings/termix.asc] https://aelharrak.github.io/termix/apt stable main" | sudo tee /etc/apt/sources.list.d/termix.list
-sudo apt update && sudo apt install termix
-termix
-```
-
 Or build an Ubuntu 26.04 `.deb` with:
 
     ./scripts/build-deb.sh
