@@ -1,0 +1,847 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Preferences"
+msgstr ""
+
+msgid "Split side by side (Ctrl+Shift+E)"
+msgstr ""
+
+msgid "Split top and bottom (Ctrl+Shift+D)"
+msgstr ""
+
+msgid "Search (Ctrl+Shift+F)"
+msgstr ""
+
+msgid "Close the focused pane"
+msgstr ""
+
+msgid "New tab (Ctrl+Shift+T)"
+msgstr ""
+
+msgid "Dismiss"
+msgstr ""
+
+msgid "BROADCAST · "
+msgstr ""
+
+msgid "ZOOMED · "
+msgstr ""
+
+msgid "No active terminal"
+msgstr ""
+
+msgid "Git…"
+msgstr ""
+
+msgid "Unknown directory"
+msgstr ""
+
+msgid "Git status unavailable"
+msgstr ""
+
+msgid "Terminal"
+msgstr ""
+
+msgid "Close terminal tab"
+msgstr ""
+
+msgid "New output"
+msgstr ""
+
+msgid "Tab name (empty: automatic)"
+msgstr ""
+
+msgid "Profile: {}"
+msgstr ""
+
+msgid "Could not start shell"
+msgstr ""
+
+msgid "New Tab"
+msgstr ""
+
+msgid "New Window"
+msgstr ""
+
+msgid "Rename Tab"
+msgstr ""
+
+msgid "Rename Tab…"
+msgstr ""
+
+msgid "Move Tab to New Window"
+msgstr ""
+
+msgid "Close Tab"
+msgstr ""
+
+msgid "Reopen Closed Tab"
+msgstr ""
+
+msgid "Reopen Closed Pane"
+msgstr ""
+
+msgid "Split Right"
+msgstr ""
+
+msgid "Split Down"
+msgstr ""
+
+msgid "Close Pane"
+msgstr ""
+
+msgid "Zoom Pane"
+msgstr ""
+
+msgid "Equalize Panes"
+msgstr ""
+
+msgid "Swap Panes"
+msgstr ""
+
+msgid "Save Layout…"
+msgstr ""
+
+msgid "Layout name"
+msgstr ""
+
+msgid "Layout: {}"
+msgstr ""
+
+msgid "Go to: {}"
+msgstr ""
+
+msgid "Run: "
+msgstr ""
+
+msgid "Type (project): "
+msgstr ""
+
+msgid "{} failed (code {})"
+msgstr ""
+
+msgid "Move Divider Left"
+msgstr ""
+
+msgid "Move Divider Right"
+msgstr ""
+
+msgid "Move Divider Up"
+msgstr ""
+
+msgid "Move Divider Down"
+msgstr ""
+
+msgid "Broadcast Input to Tab"
+msgstr ""
+
+msgid "Previous Prompt"
+msgstr ""
+
+msgid "Next Prompt"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search…"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy as HTML"
+msgstr ""
+
+msgid "Copy Last Output"
+msgstr ""
+
+msgid "Copy output"
+msgstr ""
+
+msgid "Command running"
+msgstr ""
+
+msgid "Quick Select"
+msgstr ""
+
+msgid "Quick Select…"
+msgstr ""
+
+msgid "Quick select"
+msgstr ""
+
+msgid "Search Command History"
+msgstr ""
+
+msgid "Command history"
+msgstr ""
+
+msgid "Record Session"
+msgstr ""
+
+msgid "Pin or Unpin Tab"
+msgstr ""
+
+msgid "Tab pinned"
+msgstr ""
+
+msgid "Tab unpinned"
+msgstr ""
+
+msgid "Unpin the tab to close it"
+msgstr ""
+
+msgid "Tab Overview"
+msgstr ""
+
+msgid "Tab Color: {}"
+msgstr ""
+
+msgid "Red"
+msgstr ""
+
+msgid "Orange"
+msgstr ""
+
+msgid "Yellow"
+msgstr ""
+
+msgid "Green"
+msgstr ""
+
+msgid "Teal"
+msgstr ""
+
+msgid "Blue"
+msgstr ""
+
+msgid "Purple"
+msgstr ""
+
+msgid "Pink"
+msgstr ""
+
+msgid "⏺ Recording"
+msgstr ""
+
+msgid "Recording saved: {}"
+msgstr ""
+
+msgid "Recording needs the script program (util-linux)."
+msgstr ""
+
+msgid "Search every history · Enter types · Ctrl+Enter copies"
+msgstr ""
+
+msgid "Open Scrollback in Editor"
+msgstr ""
+
+msgid "Enter copies · Ctrl+Enter opens · Alt+Enter inserts"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Path"
+msgstr ""
+
+msgid "Hash"
+msgstr ""
+
+msgid "Paste"
+msgstr ""
+
+msgid "Select All"
+msgstr ""
+
+msgid "Zoom In"
+msgstr ""
+
+msgid "Zoom Out"
+msgstr ""
+
+msgid "Reset Zoom"
+msgstr ""
+
+msgid "Command Palette…"
+msgstr ""
+
+msgid "Command palette"
+msgstr ""
+
+msgid "Type a command or a theme"
+msgstr ""
+
+msgid "Theme: {}"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "High Contrast"
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+msgid "Block"
+msgstr ""
+
+msgid "Bar"
+msgstr ""
+
+msgid "Underline"
+msgstr ""
+
+msgid "Search the terminal"
+msgstr ""
+
+msgid "Find text or a regular expression"
+msgstr ""
+
+msgid "Previous match"
+msgstr ""
+
+msgid "Next match"
+msgstr ""
+
+msgid "Close search"
+msgstr ""
+
+msgid "Recent searches"
+msgstr ""
+
+msgid "RECENT SEARCHES"
+msgstr ""
+
+msgid "No recent searches"
+msgstr ""
+
+msgid ".* Regex"
+msgstr ""
+
+msgid "Aa Match case"
+msgstr ""
+
+msgid "Enter text to search."
+msgstr ""
+
+msgid "No match found."
+msgstr ""
+
+msgid "{} match"
+msgid_plural "{} matches"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "More than {} matches"
+msgstr ""
+
+msgid "Invalid search pattern"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "Custom palette"
+msgstr ""
+
+msgid "Background"
+msgstr ""
+
+msgid "Foreground"
+msgstr ""
+
+msgid "Accent"
+msgstr ""
+
+msgid "Surface"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Font family"
+msgstr ""
+
+msgid "Used for terminal content"
+msgstr ""
+
+msgid "Scrollback lines"
+msgstr ""
+
+msgid "100 – 1,000,000"
+msgstr ""
+
+msgid "Background transparency"
+msgstr ""
+
+msgid "Corner radius"
+msgstr ""
+
+msgid "Font ligatures"
+msgstr ""
+
+msgid "Render => != -> as glyphs"
+msgstr ""
+
+msgid "Match system style"
+msgstr ""
+
+msgid "Switch themes with the desktop's light/dark mode"
+msgstr ""
+
+msgid "Light theme"
+msgstr ""
+
+msgid "Dark theme"
+msgstr ""
+
+msgid "Behavior"
+msgstr ""
+
+msgid "Cursor shape"
+msgstr ""
+
+msgid "Blinking cursor"
+msgstr ""
+
+msgid "Copy on select"
+msgstr ""
+
+msgid "Selected text goes to the clipboard"
+msgstr ""
+
+msgid "Restore session"
+msgstr ""
+
+msgid "Reopen tabs, splits, and directories at launch"
+msgstr ""
+
+msgid "Choose a valid font family and size."
+msgstr ""
+
+msgid "Theme colors must use the #RRGGBB format."
+msgstr ""
+
+msgid "Could not save preferences"
+msgstr ""
+
+msgid "{} line ignored"
+msgid_plural "{} lines ignored"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "…and {} more"
+msgid_plural "…and {} more"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Close this pane?"
+msgstr ""
+
+msgid "Close this tab?"
+msgstr ""
+
+msgid "Close this window?"
+msgstr ""
+
+msgid "Still running: {}"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Confirm before closing"
+msgstr ""
+
+msgid "When a program still runs in the pane, tab, or window"
+msgstr ""
+
+msgid "Command Palette"
+msgstr ""
+
+msgid "Keyboard shortcuts"
+msgstr ""
+
+msgid "Show all shortcuts"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Press keys…"
+msgstr ""
+
+msgid "Click, then press the new shortcut (Backspace: default, Escape: cancel)"
+msgstr ""
+
+msgid "Profiles"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Directory"
+msgstr ""
+
+msgid "#RRGGBB"
+msgstr ""
+
+msgid "Remove profile"
+msgstr ""
+
+msgid "Add Profile"
+msgstr ""
+
+msgid "Profile names use letters, digits, '-' and '_'."
+msgstr ""
+
+msgid "Two profiles have the same name: {}"
+msgstr ""
+
+msgid "Profile commands and directories must be one short line."
+msgstr ""
+
+msgid "Import…"
+msgstr ""
+
+msgid "Export…"
+msgstr ""
+
+msgid "base16 YAML, iTerm2 .itermcolors, or TermiX palette"
+msgstr ""
+
+msgid "No palette found in this file."
+msgstr ""
+
+msgid "Could not export the palette"
+msgstr ""
+
+msgid "Output copied"
+msgstr ""
+
+msgid "No output to copy"
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Layout saved"
+msgstr ""
+
+msgid "Focus Tabs and Header"
+msgstr ""
+
+msgid "Sensitive"
+msgstr ""
+
+msgid "Red frame; confirm before pasting or broadcasting into the tab"
+msgstr ""
+
+msgid "This tab uses a sensitive profile."
+msgstr ""
+
+msgid "Broadcast input in a sensitive tab?"
+msgstr ""
+
+msgid "Everything you type will be sent to every pane of this tab."
+msgstr ""
+
+msgid "Broadcast"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Exit sent to this pane only"
+msgstr ""
+
+msgid "This looks like a secret. Pasted into a shell it can end up in its history, in recordings, or on a shared screen."
+msgstr ""
+
+msgid "Alert: {}"
+msgstr ""
+
+msgid "Alert pattern"
+msgstr ""
+
+msgid "Regular expression; a match in a hidden pane marks its tab and notifies"
+msgstr ""
+
+msgid "The alert pattern is not a valid regular expression."
+msgstr ""
+
+msgid "Color {}"
+msgstr ""
+
+msgid "Terminal colors"
+msgstr ""
+
+msgid "Normal colors on the first row, bright on the second; used by the Custom theme."
+msgstr ""
+
+msgid "Low text contrast ({}:1); 4.5:1 or more is easier to read."
+msgstr ""
+
+msgid "Status bar"
+msgstr ""
+
+msgid "Git"
+msgstr ""
+
+msgid "Last command"
+msgstr ""
+
+msgid "Encoding"
+msgstr ""
+
+msgid "Shell"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "About TermiX"
+msgstr ""
+
+msgid "A lightweight, customizable native desktop terminal"
+msgstr ""
+
+msgid "TermiX closed unexpectedly last time. The report is in {}; please attach it to a bug report."
+msgstr ""
+
+msgid "Visual bell"
+msgstr ""
+
+msgid "Flash the pane instead of a sound"
+msgstr ""
+
+msgid "Welcome to TermiX"
+msgstr ""
+
+msgid "A few choices to start; everything can be changed later in Preferences (Ctrl+,)."
+msgstr ""
+
+msgid "Font size"
+msgstr ""
+
+msgid "Good to know"
+msgstr ""
+
+msgid "Ctrl+Shift+P opens the command palette: every action, theme, and profile.\nCtrl+Shift+E and Ctrl+Shift+D split the pane; Alt+arrows move between panes.\nCtrl+Shift+Space picks a URL or path on screen; Ctrl+Alt+R searches your history."
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Search preferences"
+msgstr ""
+
+msgid "Presentation Mode"
+msgstr ""
+
+msgid "Presentation mode on"
+msgstr ""
+
+msgid "Presentation mode off"
+msgstr ""
+
+msgid "Interface size"
+msgstr ""
+
+msgid "Search in All Tabs"
+msgstr ""
+
+msgid "Search in all tabs"
+msgstr ""
+
+msgid "Type to filter the lines of every tab"
+msgstr ""
+
+msgid "Export Settings…"
+msgstr ""
+
+msgid "Import Settings…"
+msgstr ""
+
+msgid "Settings file"
+msgstr ""
+
+msgid "Settings exported."
+msgstr ""
+
+msgid "Could not export the settings"
+msgstr ""
+
+msgid "Could not read this file."
+msgstr ""
+
+msgid "Open a program?"
+msgstr ""
+
+msgid "This link points to a file that may run on your computer."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+msgid "Filter shortcuts"
+msgstr ""
+
+msgid "Previous or next tab"
+msgstr ""
+
+msgid "Move the tab left or right"
+msgstr ""
+
+msgid "Move between panes"
+msgstr ""
+
+msgid "Open a link or file:line"
+msgstr ""
+
+msgid "Paste {} line?"
+msgid_plural "Paste {} lines?"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "… {} more line"
+msgid_plural "… {} more lines"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "The clipboard contains control characters, which can type hidden commands."
+msgstr ""
+
+msgid "Each line may run as a separate command."
+msgstr ""
+
+msgid "{} finished"
+msgstr ""
+
+msgid "Run COMMAND in the new tab's shell"
+msgstr ""
+
+msgid "Start the new tab in DIRECTORY"
+msgstr ""
+
+msgid "Open the [profile.NAME] from config.ini"
+msgstr ""
+
+msgid "Open a saved layout"
+msgstr ""
+
+msgid "Open in the last used window instead of a new one"
+msgstr ""
+
+msgid "Show or hide TermiX (bind it to a keyboard shortcut)"
+msgstr ""
+
+msgid "Print the version and exit"
+msgstr ""
+
+msgid "Keep pane sizes"
+msgstr ""
+
+msgid "Restore terminal contents"
+msgstr ""
+
+msgid "Restored splits keep their divider instead of starting equal"
+msgstr ""
+
+msgid "SSH: {}"
+msgstr ""
+
+msgid "The last 200 lines of each pane, saved privately on disk; never for sensitive tabs"
+msgstr ""
+
+msgid "When off, a search in lower case ignores case and one with a capital letter matches it exactly"
+msgstr ""
+
+msgid "restored from the previous session"
+msgstr ""
+
+msgid "Bell"
+msgstr ""
+
+msgid "Lock or Unlock Pane"
+msgstr ""
+
+msgid "Pane locked: typing is ignored"
+msgstr ""
+
+msgid "Pane unlocked"
+msgstr ""
+
+msgid "Sensitive SSH hosts"
+msgstr ""
+
+msgid "Tabs opened from the palette for these hosts are marked sensitive"
+msgstr ""
+
+msgid "The sensitive SSH hosts are too long or contain quotes."
+msgstr ""
+
+msgid "A sensitive tab has a red outline, refuses broadcast input, checks what you paste, and its contents are never saved."
+msgstr ""
+
+msgid "Advanced"
+msgstr ""
+
+msgid "Colors"
+msgstr ""
+
+msgid "Cursor"
+msgstr ""
+
+msgid "Discard"
+msgstr ""
+
+msgid "Output"
+msgstr ""
+
+msgid "SSH"
+msgstr ""
+
+msgid "SSH & security"
+msgstr ""
+
+msgid "Session"
+msgstr ""
+
+msgid "Session & panes"
+msgstr ""
+
+msgid "Shown at the bottom of the window"
+msgstr ""
+
+msgid "System style"
+msgstr ""
+
+msgid "Text and window"
+msgstr ""
+
+msgid "Unsaved changes"
+msgstr ""

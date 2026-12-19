@@ -1,0 +1,28 @@
+#!/usr/bin/make -f
+# Builds offline from native/vendor (see scripts/vendor.sh): Launchpad and
+# Debian builders have no network access.
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	cargo build --release --offline --frozen --manifest-path native/Cargo.toml
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cargo test --release --offline --frozen --manifest-path native/Cargo.toml
+endif
+
+override_dh_auto_install:
+	install -Dm755 native/target/release/termix debian/termix/usr/bin/termix
+	install -Dm644 native/icons/128x128.png debian/termix/usr/share/icons/hicolor/128x128/apps/termix.png
+	install -Dm644 packaging/dev.termix.terminal.desktop debian/termix/usr/share/applications/dev.termix.terminal.desktop
+	install -Dm644 packaging/dev.termix.terminal.metainfo.xml debian/termix/usr/share/metainfo/dev.termix.terminal.metainfo.xml
+	install -Dm644 packaging/termix.1 debian/termix/usr/share/man/man1/termix.1
+	install -Dm644 packaging/nautilus/termix-nautilus.py debian/termix/usr/share/nautilus-python/extensions/termix-nautilus.py
+
+override_dh_auto_clean:
+	rm -rf native/target debian/cargo-home

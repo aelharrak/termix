@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    # Vulnerable, yanked, or unexpected dependencies, and license checks.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: native/Cargo.toml
+          command: check advisories licenses bans sources
+          # The action runs in an Alpine image without the toolchain rust-toolchain.toml pins.
+          rust-version: stable
+
+  check:
+    # 24.04 ships VTE 0.76, the minimum TermiX needs.
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK 4, VTE, shells, and validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev libvte-2.91-gtk4-dev zsh fish bash-completion \
+            appstream desktop-file-utils man-db libgtk-4-bin dbus libglib2.0-bin \
+            xvfb at-spi2-core python3-gi gir1.2-atspi-2.0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: ../scripts/test-shell.sh
+      - name: Translations cover the code, template up to date
+        run: |
+          python3 ../scripts/update-pot.py --check
+          python3 ../scripts/translations/es_de.py
+          git diff --exit-code -- po/es.po po/de.po
+      - name: UI test on Broadway (with a private session bus for the actions)
+        run: cargo build && XDG_RUNTIME_DIR="$(mktemp -d)" dbus-run-session -- ../scripts/test-ui.sh
+      - name: Memory leaks (open and close 80 terminals)
+        run: XDG_RUNTIME_DIR="$(mktemp -d)" ../scripts/test-leaks.sh 40
+      - name: Accessibility through AT-SPI (Xvfb)
+        run: XDG_RUNTIME_DIR="$(mktemp -d)" ../scripts/test-atspi.sh
+      - name: Performance (startup, memory with 1 and 10 tabs, throughput) on Broadway
+        # Startup time varies too much on hosted runners to enforce; memory and
+        # throughput have generous limits (TERMIX_BENCH_ENFORCE) to catch regressions.
+        run: |
+          export XDG_RUNTIME_DIR="$(mktemp -d)"
+          gtk4-broadwayd :44 & sleep 1
+          GDK_BACKEND=broadway BROADWAY_DISPLAY=:44 TERMIX_BENCH_ENFORCE=1 \
+            dbus-run-session -- ../scripts/bench-performance.sh
+
+  package:
+    # The .deb as users get it: built, checked by lintian, installed, run.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libvte-2.91-gtk4-dev lintian man-db
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native
+      - run: ./scripts/build-deb.sh
+      - name: lintian
+        run: lintian --fail-on error --info --display-info native/target/debian/termix_*.deb
+      - name: Install, run, and remove
+        run: |
+          sudo apt-get install -y ./native/target/debian/termix_*.deb
+          termix --version
+          man -w termix
+          test -f /usr/share/applications/dev.termix.terminal.desktop
+          sudo apt-get remove -y termix
+
+  other-distributions:
+    # The Rust tests against the GTK and VTE of other distributions.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['fedora:latest', 'archlinux:latest']
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GTK 4, VTE, and Rust
+        run: |
+          if command -v dnf >/dev/null; then
+            dnf install -y gcc cargo rust gtk4-devel vte291-gtk4-devel
+          else
+            pacman -Syu --noconfirm --needed base-devel rust gtk4 vte4
+          fi
+      - run: cargo test --manifest-path native/Cargo.toml
+
+  coverage:
+    # Line coverage of the Rust tests, shown in the job summary.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libvte-2.91-gtk4-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Coverage
+        run: |
+          cargo llvm-cov --manifest-path native/Cargo.toml --summary-only | tee coverage.txt
+          { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Validate packaging metadata
+        run: |
+          appstreamcli validate --no-net packaging/dev.termix.terminal.metainfo.xml
+          desktop-file-validate packaging/dev.termix.terminal.desktop
+          man --warnings -l packaging/termix.1 > /dev/null

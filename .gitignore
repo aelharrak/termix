@@ -1,0 +1,32 @@
+# Build output
+/target/
+/native/target/
+
+# Editor and operating system files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.sw?
+
+# Flatpak builds
+/build-flatpak/
+/.flatpak-builder/
+
+# Offline crate copies for source packages (scripts/vendor.sh)
+/native/vendor/
+/native/.cargo/
+/debian/cargo-home/
+/debian/termix/
+/debian/.debhelper/
+/debian/files
+/debian/*.substvars
+/debian/*.log
+
+# Zsh completion cache written by the shell tests
+native/shell/zsh/.zcompdump*
+__pycache__/
+.scratch/
+.cursor/
+.vscode/
+.scratch/

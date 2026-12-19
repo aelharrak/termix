@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-01T16:11:36.392Z",
+        "reason": "user asked to match the OrbiSys site style, which uses Space Grotesk for headings"
+      }
+    ]
+  }
+}

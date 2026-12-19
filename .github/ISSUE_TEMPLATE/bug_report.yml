@@ -1,0 +1,36 @@
+name: Bug report
+description: Something in TermiX does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a new tab
+        2. Run …
+  - type: input
+    id: version
+    attributes:
+      label: TermiX version
+      description: Output of `termix --version`
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distribution, desktop, and shell
+      placeholder: Ubuntu 26.04, GNOME on Wayland, zsh 5.9
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal output
+      description: Messages TermiX printed when started from another terminal. Remove anything private.
+      render: text

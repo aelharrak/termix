@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 Amine El Harrak and TermiX contributors -->
+<component type="desktop-application">
+  <id>dev.termix.terminal</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>TermiX</name>
+  <summary>Native terminal with tabs and split panes</summary>
+  <summary xml:lang="fr">Terminal natif avec onglets et panneaux divisés</summary>
+  <description>
+    <p>
+      TermiX is a lightweight GTK 4 terminal built on VTE. It shows the
+      directory, Git status, and project tools in an informative prompt and
+      status bar, without slowing the shell down.
+    </p>
+    <ul>
+      <li>Tabs and nested split panes, with zoom and input broadcast</li>
+      <li>Command palette, rebindable shortcuts, and profiles</li>
+      <li>Search with regular expressions and recent searches</li>
+      <li>Themes, including High Contrast, that follow the desktop style</li>
+      <li>Session restore, prompt navigation, and a failed-command marker</li>
+      <li>Confirmation before pasting multi-line or suspicious text</li>
+    </ul>
+  </description>
+  <developer id="dev.termix">
+    <name>Amine El Harrak and TermiX contributors</name>
+  </developer>
+  <url type="homepage">https://github.com/aelharrak/termix</url>
+  <url type="bugtracker">https://github.com/aelharrak/termix/issues</url>
+  <launchable type="desktop-id">dev.termix.terminal.desktop</launchable>
+  <provides>
+    <binary>termix</binary>
+  </provides>
+  <categories>
+    <category>System</category>
+    <category>TerminalEmulator</category>
+  </categories>
+  <keywords>
+    <keyword>terminal</keyword>
+    <keyword>shell</keyword>
+    <keyword>console</keyword>
+  </keywords>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-11-26">
+      <description>
+        <p>SSH hosts from ~/.ssh/config in the command palette, with sensitive hosts; pane locking; favorite commands with fields; restored panes keep their sizes and can show their last lines; search shows the match position with smart case; quick select finds shell-escaped paths with spaces; notifications offer Copy output and work in Flatpak, where a host helper also restores tab titles and close confirmation; double-clicking a divider equalizes the panes; and more, see the changelog.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-11-17">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

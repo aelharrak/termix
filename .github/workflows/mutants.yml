@@ -1,0 +1,36 @@
+name: Mutation testing
+
+# cargo-mutants changes the code in small ways (a `<` for a `<=`, a `true`
+# for a condition) and checks that some test fails each time. Surviving
+# mutants show code the tests do not really check. Slow, so weekly.
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutants:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libvte-2.91-gtk4-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@cargo-mutants
+      # Parsers and pure logic; UI code needs a display and is covered by test-ui.sh.
+      - name: Mutants
+        run: |
+          cargo mutants --manifest-path native/Cargo.toml --no-shuffle \
+            --file native/src/config.rs --file native/src/session.rs \
+            --file native/src/paste.rs --file native/src/quickselect.rs \
+            --file native/src/themeio.rs --file native/src/history.rs \
+            --file native/src/commands.rs --file native/src/recording.rs || true
+          { echo '### Missed mutants'; echo '```'; cat mutants.out/missed.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mutants
+          path: mutants.out
